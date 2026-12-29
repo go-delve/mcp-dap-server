@@ -14,7 +14,7 @@ func registerPrompts(server *mcp.Server) {
 		Description: "Structured workflow for debugging a program from source code",
 		Arguments: []*mcp.PromptArgument{
 			{Name: "path", Required: true, Description: "Path to the source file or directory to debug"},
-			{Name: "language", Required: false, Description: "Language: 'go' (default) or 'c'/'cpp'"},
+			{Name: "language", Required: false, Description: "Language: 'go' (default), 'c'/'cpp', or 'bash'"},
 			{Name: "breakpoints", Required: false, Description: "Comma-separated file:line pairs, e.g. 'main.go:42,server.go:100'"},
 		},
 	}, promptDebugSource)
@@ -67,6 +67,11 @@ func promptDebugSource(_ context.Context, req *mcp.GetPromptRequest) (*mcp.GetPr
 > - C: `+"`"+`gcc -g -O0 -o myprogram %s`+"`"+`
 > - C++: `+"`"+`g++ -g -O0 -o myprogram %s`+"`"+`
 > Then use 'binary' mode with the compiled output path.`, path, path)
+	} else if language == "bash" || language == "sh" {
+		debugger = "bash"
+		mode = "source"
+		compileNote = `
+> **Note:** Bash debugging uses the ` + "`" + `vscode-bash-debug` + "`" + ` adapter and requires Node.js, ` + "`" + `bashdb` + "`" + `, and ` + "`" + `bashAdapterPath` + "`" + ` pointing to ` + "`" + `out/bashDebug.js` + "`" + `.`
 	}
 
 	bpSection := ""

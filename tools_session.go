@@ -153,8 +153,9 @@ Modes: 'source' (compile & debug), 'binary' (debug executable), 'core' (debug co
 Debugger selection (via 'debugger' parameter):
 - 'delve' (default): For Go programs only. Requires dlv to be installed.
 - 'gdb': For C/C++/Rust and other compiled languages. Requires GDB 14+ with native DAP support (gdb -i dap). GDB does not support 'source' mode; compile your program with debug symbols (gcc -g -O0) and use 'binary' mode.
+- 'bash': For Bash scripts via vscode-bash-debug (requires Node.js, bashdb, and 'bashAdapterPath' pointing to out/bashDebug.js).
 
-Choose the debugger based on the language of the program being debugged: use 'delve' for Go, use 'gdb' for C/C++/Rust.
+Choose the debugger based on the language of the program being debugged: use 'delve' for Go, 'gdb' for C/C++/Rust, or 'bash' for Bash scripts.
 
 By default, when stopped at a breakpoint returns a compact stop summary (location only). Set fullContext: true only if you need variables immediately — leave it false unless you plan to call 'context' right after anyway.`
 
@@ -373,8 +374,14 @@ type DebugParams struct {
 	Breakpoints  []BreakpointSpec `json:"breakpoints,omitempty" jsonschema:"initial breakpoints"`
 	StopOnEntry  bool             `json:"stopOnEntry,omitempty" jsonschema:"stop at program entry (main function) instead of running to first breakpoint"`
 	Port         string           `json:"port,omitempty" jsonschema:"port for DAP server (default: auto-assigned)"`
-	Debugger     string           `json:"debugger,omitempty" jsonschema:"debugger to use: 'delve' (default) or 'gdb'"`
-	GDBPath      string           `json:"gdbPath,omitempty" jsonschema:"path to gdb binary (default: auto-detected from PATH). Requires GDB 14+."`
+	Debugger        string           `json:"debugger,omitempty" jsonschema:"debugger to use: 'delve' (default), 'gdb', or 'bash'"`
+	GDBPath         string           `json:"gdbPath,omitempty" jsonschema:"path to gdb binary (default: auto-detected from PATH). Requires GDB 14+."`
+	BashAdapterPath string           `json:"bashAdapterPath,omitempty" jsonschema:"path to vscode-bash-debug out/bashDebug.js (required for 'bash' debugger)"`
+	NodePath        string           `json:"nodePath,omitempty" jsonschema:"path to Node.js binary for 'bash' debugger (default: node from PATH)"`
+	BashPath        string           `json:"bashPath,omitempty" jsonschema:"path to bash binary for 'bash' debugger (default: /bin/bash)"`
+	CatPath         string           `json:"catPath,omitempty" jsonschema:"path to cat binary for 'bash' debugger (default: cat)"`
+	MkfifoPath      string           `json:"mkfifoPath,omitempty" jsonschema:"path to mkfifo binary for 'bash' debugger (default: mkfifo)"`
+	PkillPath       string           `json:"pkillPath,omitempty" jsonschema:"path to pkill binary for 'bash' debugger (default: pkill)"`
 	ProtocolLog  string           `json:"protocolLog,omitempty" jsonschema:"file path for protocol-level DAP message logging (what the MCP server sends/receives)"`
 	ToolLog      string           `json:"toolLog,omitempty" jsonschema:"file path for tool-level DAP logging (native debugger logging, GDB only)"`
 	FullContext  bool             `json:"fullContext,omitempty" jsonschema:"if true, return full context (stack trace and variables) when stopped at a breakpoint; if false (default), return a compact stop summary — leave false unless you need variables immediately"`
