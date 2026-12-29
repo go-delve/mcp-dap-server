@@ -120,6 +120,11 @@ Start a debugging session. Supports four modes:
   `true` when no `breakpoints` are given, for every mode.
 - `port` (number): optional numeric Delve port (`0` chooses an ephemeral
   loopback port; external bind addresses are not accepted)
+- `debugger` (string): `'delve'` (default), `'gdb'`, or `'bash'`
+- `bashAdapterPath` (string): path to `vscode-bash-debug`'s `out/bashDebug.js`
+  (required when `debugger` is `'bash'`; also requires Node.js and `bashdb`)
+- `nodePath`, `bashPath`, `catPath`, `mkfifoPath`, `pkillPath` (string):
+  optional binary overrides for the `'bash'` debugger
 
 Returns full context (location, stack trace, variables) when stopped.
 

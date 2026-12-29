@@ -339,13 +339,31 @@ func (ds *debuggerSession) debug(ctx context.Context, _ *mcp.CallToolRequest, pa
 				toolLogPath: params.ToolLog,
 				sysroot:     gdbTargetSysroot(runtime.GOOS, mode, params.ProcessID),
 			}
+		case "bash":
+			if params.BashAdapterPath == "" {
+				return nil, nil, fmt.Errorf("bashAdapterPath is required for the bash debugger (path to vscode-bash-debug's out/bashDebug.js)")
+			}
+			if mode == "core" {
+				return nil, nil, fmt.Errorf("bash backend does not support core dump debugging")
+			}
+			if mode == "attach" {
+				return nil, nil, fmt.Errorf("bash backend does not support attach mode")
+			}
+			ds.backend = &bashBackend{
+				nodePath:    params.NodePath,
+				adapterPath: params.BashAdapterPath,
+				bashPath:    params.BashPath,
+				catPath:     params.CatPath,
+				mkfifoPath:  params.MkfifoPath,
+				pkillPath:   params.PkillPath,
+			}
 		default:
-			return nil, nil, fmt.Errorf("unsupported debugger: %s (must be 'delve' or 'gdb')", debugger)
+			return nil, nil, fmt.Errorf("unsupported debugger: %s (must be 'delve', 'gdb', or 'bash')", debugger)
 		}
 	}
 
-	if params.ToolLog != "" && debugger == "delve" {
-		log.Printf("warning: tool-level logging is not supported for Delve; Delve DAP logs go to the server log")
+	if params.ToolLog != "" && debugger != "gdb" {
+		log.Printf("warning: tool-level logging is only supported for GDB")
 	}
 
 	if mode == "core" && params.Path == "" && debugger != "gdb" {
